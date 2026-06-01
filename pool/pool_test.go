@@ -99,6 +99,24 @@ func TestPoolConcurrentGetPut(t *testing.T) {
     }
 }
 
+func TestPoolCapacityMustBePowerOfTwo(t *testing.T) {
+    defer func() {
+        if r := recover(); r == nil {
+            t.Fatal("expected panic for non-power-of-two capacity")
+        }
+    }()
+    NewPool[testObj](WithCapacity[testObj](100))
+}
+
+func TestPoolShardsMustBePositive(t *testing.T) {
+    defer func() {
+        if r := recover(); r == nil {
+            t.Fatal("expected panic for zero shards")
+        }
+    }()
+    NewPool[testObj](WithShards[testObj](0))
+}
+
 func TestPoolStress(t *testing.T) {
     p := NewPool[testObj](WithCapacity[testObj](64), WithShards[testObj](4))
     const iterations = 1_000_000

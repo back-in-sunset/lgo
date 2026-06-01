@@ -42,6 +42,12 @@ func NewPool[T Resetter](opts ...Option[T]) *Pool[T] {
 	for _, opt := range opts {
 		opt(p)
 	}
+	if p.numShards == 0 {
+		panic("pool: shards must be > 0")
+	}
+	if p.capacity == 0 || (p.capacity&(p.capacity-1)) != 0 {
+		panic("pool: capacity must be a power of two")
+	}
 	p.shards = make([]shard[T], p.numShards)
 	for i := range p.shards {
 		p.shards[i].init(p.capacity)
