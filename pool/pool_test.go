@@ -98,3 +98,25 @@ func TestPoolConcurrentGetPut(t *testing.T) {
         t.Error(err)
     }
 }
+
+func TestPoolStress(t *testing.T) {
+    p := NewPool[testObj](WithCapacity[testObj](64), WithShards[testObj](4))
+    const iterations = 1_000_000
+    const workers = 100
+    var wg sync.WaitGroup
+
+    for w := range workers {
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            for i := 0; i < iterations/workers; i++ {
+                obj := p.Get()
+                obj.Value = i
+                p.Put(obj)
+            }
+        }()
+        _ = w
+    }
+
+    wg.Wait()
+}
