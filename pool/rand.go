@@ -1,8 +1,8 @@
 package pool
 
 import (
-    "math/bits"
-    "sync/atomic"
+	"math/bits"
+	"sync/atomic"
 )
 
 type fastRand struct {
@@ -15,11 +15,11 @@ func (r *fastRand) next() uint32 {
     return uint32(hi ^ lo)
 }
 
-var globalSeed uint64
+var globalSeed atomic.Uint64
 
 func globalRandShard(numShards uint32) uint32 {
-    v := atomic.AddUint64(&globalSeed, 1)
-    var r fastRand
-    r.state = v
-    return r.next() % numShards
+	v := globalSeed.Add(1)
+	var r fastRand
+	r.state = v
+	return r.next() % numShards
 }
