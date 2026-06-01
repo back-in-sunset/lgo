@@ -5,7 +5,6 @@ import (
 	"sync"
 )
 
-// Resetter is an interface that defines a method to reset an object to its initial state.
 type Resetter interface {
 	Reset()
 }
