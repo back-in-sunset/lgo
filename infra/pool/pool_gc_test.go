@@ -7,19 +7,23 @@ import (
 )
 
 type gcObj struct {
-	Data [128]byte
+	Value int
+	Data  [128]byte
 }
 
-func (o gcObj) Reset() {
+func (o *gcObj) Reset() {
+	o.Value = 0
 	o.Data = [128]byte{}
 }
 
 func TestPoolSurvivesGC(t *testing.T) {
-	p := NewPool[gcObj](WithCapacity[gcObj](64), WithShards[gcObj](4))
+	p := NewPool[gcObj, *gcObj](WithCapacity[gcObj, *gcObj](64), WithShards[gcObj, *gcObj](4))
 
 	objs := make([]*gcObj, 200)
 	for i := range objs {
 		objs[i] = p.Get()
+		objs[i].Value = i + 1
+		objs[i].Data[0] = 1
 	}
 	for _, obj := range objs {
 		p.Put(obj)
@@ -32,6 +36,9 @@ func TestPoolSurvivesGC(t *testing.T) {
 		obj := p.Get()
 		if obj != nil {
 			hitCount++
+			if obj.Value != 0 || obj.Data != [128]byte{} {
+				t.Fatalf("Reset not applied after GC: %+v", obj)
+			}
 		}
 	}
 
