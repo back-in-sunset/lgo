@@ -17,7 +17,7 @@ func (o *gcObj) Reset() {
 }
 
 func TestPoolSurvivesGC(t *testing.T) {
-	p := NewPool[gcObj, *gcObj](WithCapacity[gcObj, *gcObj](64), WithShards[gcObj, *gcObj](4))
+	p := NewPool(WithCapacity[gcObj](64), WithShards[gcObj](4))
 
 	objs := make([]*gcObj, 200)
 	for i := range objs {

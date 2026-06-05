@@ -115,7 +115,7 @@ func BenchmarkRealEnv_ShardedPool(b *testing.B) {
 	// 这样你的源码内部执行 p.victim 初始化中的 `obj := new(T)` 会得到 `*MockAdRequest`
 	// 完美满足类型转换 `resetter.(Resetter).Reset()`，不会再有双重指针的问题！
 	shardedPool := NewPool(
-		WithCapacity[MockAdRequest, *MockAdRequest](512),
+		WithCapacity[MockAdRequest](512),
 	)
 
 	stopGC := make(chan struct{})

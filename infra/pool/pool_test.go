@@ -16,7 +16,7 @@ func (o *testObj) Reset() {
 }
 
 func TestNewPoolDefaults(t *testing.T) {
-	p := NewPool[testObj, *testObj]()
+	p := NewPool[testObj]()
 	if p == nil {
 		t.Fatal("expected pool, got nil")
 	}
@@ -29,7 +29,7 @@ func TestNewPoolDefaults(t *testing.T) {
 }
 
 func TestPoolGetPutRoundTrip(t *testing.T) {
-	p := NewPool[testObj, *testObj](WithCapacity[testObj, *testObj](4), WithShards[testObj, *testObj](2))
+	p := NewPool(WithCapacity[testObj](4), WithShards[testObj](2))
 
 	obj := p.Get()
 	if obj == nil {
@@ -52,7 +52,7 @@ func TestPoolGetPutRoundTrip(t *testing.T) {
 }
 
 func TestPoolFallbackToVictim(t *testing.T) {
-	p := NewPool[testObj, *testObj](WithCapacity[testObj, *testObj](1), WithShards[testObj, *testObj](1))
+	p := NewPool(WithCapacity[testObj](1), WithShards[testObj](1))
 
 	a := p.Get()
 	b := p.Get()
@@ -77,13 +77,13 @@ func TestPoolOptionValidation(t *testing.T) {
 		{
 			name: "bad shards",
 			fn: func() {
-				NewPool[testObj, *testObj](WithShards[testObj, *testObj](3))
+				NewPool(WithShards[testObj](3))
 			},
 		},
 		{
 			name: "bad capacity",
 			fn: func() {
-				NewPool[testObj, *testObj](WithCapacity[testObj, *testObj](3))
+				NewPool(WithCapacity[testObj](3))
 			},
 		},
 	}
@@ -101,7 +101,7 @@ func TestPoolOptionValidation(t *testing.T) {
 }
 
 func TestPoolConcurrentRoundTrip(t *testing.T) {
-	p := NewPool[testObj, *testObj](WithCapacity[testObj, *testObj](64), WithShards[testObj, *testObj](4))
+	p := NewPool(WithCapacity[testObj](64), WithShards[testObj](4))
 
 	const workers = 16
 	const rounds = 2000

@@ -8,15 +8,18 @@ import (
 	"unsafe"
 )
 
+// Resetter defines the interface that pooled objects must implement to be reset before being reused.
 type Resetter interface {
 	Reset()
 }
 
+// Option defines a functional option for configuring the Pool.
 type Option[T any, PT interface {
 	*T
 	Resetter
 }] func(*Pool[T, PT])
 
+// WithCapacity sets the capacity of each shard in the pool.
 func WithCapacity[T any, PT interface {
 	*T
 	Resetter
@@ -24,6 +27,7 @@ func WithCapacity[T any, PT interface {
 	return func(p *Pool[T, PT]) { p.capacity = uint64(cap) }
 }
 
+// WithShards sets the number of shards in the pool.
 func WithShards[T any, PT interface {
 	*T
 	Resetter
@@ -31,6 +35,7 @@ func WithShards[T any, PT interface {
 	return func(p *Pool[T, PT]) { p.numShards = uint64(n) }
 }
 
+// Pool is a high-performance, sharded object pool designed to minimize contention and false sharing.
 type Pool[T any, PT interface {
 	*T
 	Resetter
@@ -67,6 +72,7 @@ func (p *Pool[T, PT]) stealRoute() uint64 {
 	return hi & p.mask
 }
 
+// NewPool creates a new Pool with the given options.
 func NewPool[T any, PT interface {
 	*T
 	Resetter
